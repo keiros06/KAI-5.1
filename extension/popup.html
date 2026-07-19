@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>KAI 5.1</title>
+    <link rel="stylesheet" href="popup.css">
+    <link rel="stylesheet" href="localization.css">
+  </head>
+  <body>
+    <main id="app" class="app" aria-busy="true">
+      <header class="hero">
+        <div>
+          <p class="eyebrow" data-i18n="eyebrow">SURROUND SOUND · 5.1</p>
+          <h1>KAI 5.1</h1>
+        </div>
+        <div class="hero-actions">
+          <label class="language-picker">
+            <span class="sr-only" data-i18n="languageLabel">Language</span>
+            <select id="languageSelect" aria-label="Language">
+              <option value="ru">RU</option>
+              <option value="en">EN</option>
+              <option value="de">DE</option>
+              <option value="fr">FR</option>
+            </select>
+          </label>
+          <button id="themeButton" class="icon-button" type="button" aria-label="Use dark theme">☾</button>
+          <span id="statusBadge" class="status-badge waiting">CONNECTING</span>
+        </div>
+      </header>
+
+      <section class="track-card" aria-labelledby="trackLine">
+        <p id="domainLine" class="domain">Connecting to the desktop app…</p>
+        <h2 id="trackLine">No active track</h2>
+        <p id="artistLine" class="muted">Open a supported streaming service</p>
+        <div class="track-meta">
+          <p id="profileLine" class="profile">Profile: bypass</p>
+          <span id="connectionDot" class="connection-dot" aria-label="Not connected"></span>
+        </div>
+      </section>
+
+      <p id="feedback" class="feedback" role="status" aria-live="polite"></p>
+
+      <section class="power-row">
+        <div>
+          <strong id="powerLabel" data-i18n="powerLabel">Convert stereo to 5.1</strong>
+          <p data-i18n="powerDescription">No tab capture or second audio stream</p>
+        </div>
+        <label class="switch" aria-labelledby="powerLabel">
+          <input id="enabledCheck" data-native-control type="checkbox" disabled>
+          <span aria-hidden="true"></span>
+        </label>
+      </section>
+
+      <section>
+        <p class="section-label" data-i18n="soundProfile">SOUND PROFILE</p>
+        <div class="preset-grid">
+          <button data-native-control data-preset="jetaudio" data-i18n="presetJetaudio" type="button" disabled>KAI Spatial</button>
+          <button data-native-control data-preset="reference" data-i18n="presetReference" type="button" disabled>Reference</button>
+          <button data-native-control data-preset="immersive" data-i18n="presetImmersive" type="button" disabled>Immersive</button>
+          <button data-native-control data-preset="club" data-i18n="presetClub" type="button" disabled>Club</button>
+          <button data-native-control data-preset="stereo" data-i18n="presetStereo" type="button" disabled>Stereo</button>
+          <button data-native-control data-preset="native51" data-i18n="presetNative51" type="button" disabled>Native 5.1</button>
+        </div>
+      </section>
+
+      <details class="controls-panel">
+        <summary><span class="summary-title" data-i18n="quickBalance">Quick balance</span> <span data-i18n="fineTuning">fine tuning</span></summary>
+        <div class="controls">
+          <label>
+            <span data-i18n="headroom">Headroom</span><output id="headroomDbValue">0.0 dB</output>
+            <input id="headroomDb" data-native-control type="range" min="-18" max="0" step="0.5" disabled>
+          </label>
+          <label>
+            <span data-i18n="center">Center</span><output id="centerLevelDbValue">−6.5 dB</output>
+            <input id="centerLevelDb" data-native-control type="range" min="-24" max="3" step="0.5" disabled>
+          </label>
+          <label>
+            <span data-i18n="surrounds">Surrounds</span><output id="surroundLevelDbValue">−4.5 dB</output>
+            <input id="surroundLevelDb" data-native-control type="range" min="-24" max="12" step="0.5" disabled>
+          </label>
+          <label>
+            <span data-i18n="subwoofer">Subwoofer</span><output id="lfeLevelDbValue">−7.0 dB</output>
+            <input id="lfeLevelDb" data-native-control type="range" min="-24" max="6" step="0.5" disabled>
+          </label>
+          <label class="auto-row">
+            <input id="autoSwitchCheck" data-native-control type="checkbox" disabled>
+            <span data-i18n="autoSwitch">Work only on selected sites</span>
+          </label>
+          <button id="saveQuickButton" data-native-control class="save" data-i18n="applyBalance" type="button" disabled>Apply balance</button>
+        </div>
+      </details>
+
+      <footer>
+        <button id="openAppButton" data-native-control class="desktop" data-i18n="openFullSettings" type="button" disabled>
+          Open full KAI settings
+        </button>
+      </footer>
+    </main>
+    <script src="popup.js"></script>
+  </body>
+</html>

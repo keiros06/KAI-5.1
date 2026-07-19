@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AssemblyName>SurroundStudio.App</AssemblyName>
+    <AssemblyTitle>KAI 5.1</AssemblyTitle>
+    <Product>KAI 5.1</Product>
+    <Description>Local stereo to 5.1 controller for Equalizer APO</Description>
+    <Version>1.2.0</Version>
+    <ApplicationIcon>Assets\SurroundStudio.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\SurroundStudio.Core\SurroundStudio.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="KAI.UiSmoke" />
+  </ItemGroup>
+</Project>

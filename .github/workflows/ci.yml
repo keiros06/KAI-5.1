@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: 1
+      DOTNET_NOLOGO: 1
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Validate extension
+        shell: pwsh
+        run: |
+          node --check .\extension\sw.js
+          node --check .\extension\popup.js
+          node --check .\extension\content.js
+          node .\tests\extension-static.js
+
+      - name: Core tests
+        shell: pwsh
+        run: dotnet run --project .\tests\SurroundStudio.CoreSmoke\SurroundStudio.CoreSmoke.csproj -c Release
+
+      - name: Build desktop and native host
+        shell: pwsh
+        run: .\scripts\build.ps1 -Configuration Release -Version 1.2.0
+
+      - name: Native messaging smoke test
+        shell: pwsh
+        run: node .\tests\native-smoke.js
+
+      - name: Installer static checks
+        shell: pwsh
+        run: .\tests\installer-static.ps1
+
+      - name: Build installer UI tests
+        shell: pwsh
+        run: |
+          dotnet build .\tests\KAI.UiSmoke\KAI.UiSmoke.csproj -c Release
+          dotnet run --project .\tests\KAI.InstallerSmoke\KAI.InstallerSmoke.csproj -c Release

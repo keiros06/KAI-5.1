@@ -1,0 +1,50 @@
+name: Ошибка
+about: Сообщить о воспроизводимой проблеме KAI 5.1
+title: "[Bug]: "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "Перед отправкой проверьте актуальную версию и TROUBLESHOOTING.md. Не прикладывайте персональные данные."
+  - type: input
+    id: version
+    attributes:
+      label: Версия KAI
+      placeholder: 1.2.0
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows и аудиоустройство
+      placeholder: Windows 11 24H2, Realtek 5.1
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Шаги воспроизведения
+      description: Что сделать с чистого запуска, чтобы увидеть проблему?
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Ожидаемый и фактический результат
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Отчёт проверки
+      description: Вставьте очищенный отчёт из раздела «Проверка системы».
+      render: text
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: Проверка
+      options:
+        - label: Я удалил из отчёта персональные данные и секреты.
+          required: true
+        - label: Я проверил проблему на актуальной версии.
+          required: true

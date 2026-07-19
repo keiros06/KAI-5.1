@@ -1,0 +1,38 @@
+INSTALLER-BEDINGUNGEN UND RISIKOHINWEIS FÜR KAI 5.1
+Version: 1.1.0 • Gültig ab: 12. Juli 2026
+
+Die Rechteinhaber der von KAI erstellten Dateien sind in NOTICE und im Verlauf des offiziellen Repositorys genannt; Kontakt ist über dessen Issue-Tracker oder veröffentlichten Sicherheitskontakt möglich. Diese Zusatzbedingungen gelten für Installation und Nutzung des offiziellen Installer-Builds. Bei Ablehnung ist die Installation abzubrechen. Die Ablehnung beendet oder mindert keine durch Apache-2.0 gewährten Rechte an Quellcode oder Kopien.
+
+1. LIZENZ
+Von KAI erstellter Quellcode und Dateien werden unter der Apache License 2.0 in LICENSE bereitgestellt. Sie erlaubt Nutzung, Änderung und Weitergabe nach ihren Bedingungen. Gebündelte Drittkomponenten unterliegen ihren eigenen Hinweisen im Ordner LEGAL. Dieses Dokument erfasst Audio-Risiken und Hinweise zur sicheren Installation, beschränkt jedoch keine Rechte aus Apache-2.0 oder einer Drittanbieter-Lizenz.
+
+2. ZWECK
+KAI 5.1 steuert Audioverarbeitung und Equalizer-APO-Konfiguration. Die Software ist kein Medizinprodukt, Gehörschutz, zertifiziertes Messgerät, Notfallsystem oder Produkt für Anwendungen, bei denen ein Ausfall Verletzungen oder erhebliche Schäden verursachen kann.
+
+3. AUDIORISIKEN UND VERANTWORTUNG
+Die Software kann Kanalrouting, Verstärkung, EQ und Verzögerungen sowie den gesamten Ton des gewählten Windows-Geräts verändern, nicht nur Browseraudio. Falsches Routing, zu hoher SPL, Clipping oder inkompatible Verstärker/Lautsprecher können plötzliche Lautstärke, Verzerrungen, Hörschäden oder Schäden an Lautsprechern, Kopfhörern, Verstärkern und anderen Geräten verursachen.
+
+Der Nutzer muss mit niedriger Lautstärke beginnen, jeden Kanal prüfen, Headroom und Gerätekompatibilität sicherstellen, wichtige Konfigurationen sichern und die Verarbeitung bei Clipping, Knacken, Überhitzung oder ungewöhnlichem Verhalten sofort deaktivieren. Automatischer Headroom reduziert digitales Clipping, misst aber keinen realen SPL und garantiert keine Sicherheit.
+
+4. PRODUKTE DRITTER
+Der Betrieb hängt von separat installiertem Equalizer APO, Treibern, Windows, Chrome/Chromium, Websites und Hardware ihrer jeweiligen Rechteinhaber ab. Diese können sich unabhängig ändern oder ausfallen. Kompatibilitätsangaben bedeuten keine Unterstützung, Partnerschaft oder Verbindung. KAI 5.1 nutzt einen unabhängig entwickelten Matrix-Upmix von Stereo auf 5.1 und enthält keinen Code, keine Binärdateien, Grafiken oder geschützten Inhalte fremder Mediaplayer.
+
+5. KEINE GEWÄHRLEISTUNG
+SOWEIT GESETZLICH ZULÄSSIG, WIRD DIE SOFTWARE «WIE BESEHEN« UND «WIE VERFÜGBAR« BEREITGESTELLT. FEHLERFREIER ODER UNUNTERBROCHENER BETRIEB, KOMPATIBILITÄT MIT ALLEN TREIBERN, BROWSERN, WEBSITES, GERÄTEN ODER EQUALIZER-APO-VERSIONEN, EIN BESTIMMTES AKUSTISCHES ERGEBNIS UND KÜNFTIGE KOMPATIBILITÄT WERDEN NICHT GARANTIERT.
+
+6. HAFTUNGSBESCHRÄNKUNG
+Soweit gesetzlich zulässig, haftet der Lizenzgeber nicht für mittelbare, zufällige, besondere oder Folgeschäden sowie Daten-, Gewinn- oder Nutzungsausfall. Für rechtmäßig beschränkbare Ansprüche ist die Gesamthaftung auf den höheren Betrag aus dem in den letzten 12 Monaten gezahlten Preis oder der zwingend vorgeschriebenen Mindesthaftung begrenzt.
+
+Unberührt bleiben Haftung für Vorsatz, Betrug, grobe Fahrlässigkeit, Tod oder Körperverletzung, soweit sie nicht ausgeschlossen werden darf, sowie zwingende Verbraucherrechte.
+
+7. OPEN-SOURCE-WEITERGABE
+Quellcode und abgeleitete Werke dürfen nach Apache-2.0 weitergegeben werden. Ohne Genehmigung darf keine offizielle Unterstützung, Zertifizierung, Partnerschaft oder Billigung behauptet werden. Ein Distributor haftet nur für zusätzliche Zusagen, die er freiwillig im eigenen Namen übernimmt.
+
+8. LOKALE DATEN UND PROTOKOLLE
+Daten werden gemäß Datenschutzhinweis lokal verarbeitet. Protokolle können Domain, Titel/Interpret, Diagnoseangaben und lokale Pfade enthalten. Es erfolgt keine automatische Übermittlung an den Entwickler.
+
+9. BEENDIGUNG UND UPDATES
+Diese zusätzlichen Installer-Bedingungen gelten nach Deinstallation des offiziellen Builds nicht für eine zukünftige Nutzung weiter. Urheberrechtliche Lizenzen richten sich ausschließlich nach ihren jeweiligen Lizenztexten. Updates können Funktionen und Anforderungen ändern; wesentlich geänderte Zusatzbedingungen erfordern eine erneute Zustimmung im Setup.
+
+10. ZWINGENDES RECHT UND SALVATORISCHE KLAUSEL
+Zwingendes Recht und unabdingbare Verbraucherrechte gehen vor. Unwirksame Bestimmungen gelten nur im maximal zulässigen Umfang; die übrigen bleiben wirksam. Diese Vereinbarung schafft keinen absoluten Haftungsausschluss, wo das Gesetz ihn verbietet.

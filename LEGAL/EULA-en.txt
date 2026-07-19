@@ -1,0 +1,38 @@
+KAI 5.1 INSTALLER TERMS AND RISK WARNING
+Terms version: 1.1.0 • Effective date: 12 July 2026
+
+The copyright holders for KAI-authored files are identified in NOTICE and the official repository history; contact is available through that repository's issue tracker or published security contact. These supplemental terms apply to installation and use of the official installer build. If the user does not accept them, installation must be cancelled. Refusal does not terminate or reduce rights to source code or copies granted by Apache-2.0.
+
+1. LICENSE
+KAI-authored source code and files are provided under the Apache License 2.0 contained in LICENSE. That license permits use, modification and redistribution subject to its terms. Bundled third-party components remain governed by their own license notices in LEGAL. This document records audio-risk and safe-installation acknowledgements but does not reduce rights granted by Apache-2.0 or a third-party license.
+
+2. PURPOSE
+KAI 5.1 controls audio processing and Equalizer APO configuration. It is not a medical device, hearing-protection system, certified measuring instrument, emergency system or product intended for a use in which failure may cause injury or substantial damage.
+
+3. AUDIO RISKS AND USER RESPONSIBILITY
+The Software can change system channel routing, gain, EQ, delays and all audio sent to the selected Windows device, not only browser audio. Incorrect routing, excessive SPL, clipping or incompatible amplifiers and speakers can cause sudden loud sound, distortion, hearing damage or damage to speakers, headphones, amplifiers and other equipment.
+
+The user must begin at low volume, verify every channel, maintain headroom, confirm equipment compatibility, back up important configurations and disable processing immediately if clipping, crackling, overheating or abnormal behaviour occurs. Automatic headroom reduces digital clipping risk but does not measure actual SPL and cannot guarantee hearing or equipment safety.
+
+4. THIRD-PARTY PRODUCTS
+Operation depends on separately installed Equalizer APO, drivers, Windows, Chrome/Chromium, websites and hardware controlled by their respective owners. They may change or stop working independently. Compatibility references do not imply endorsement, partnership or affiliation. KAI 5.1 uses an independently developed matrix stereo-to-5.1 upmix and includes no code, binaries, artwork or other proprietary assets from third-party media players.
+
+5. NO WARRANTY
+TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, THE SOFTWARE IS PROVIDED «AS IS» AND «AS AVAILABLE». THE LICENSOR DOES NOT WARRANT ERROR-FREE OR UNINTERRUPTED OPERATION, COMPATIBILITY WITH EVERY DRIVER, BROWSER, WEBSITE, DEVICE OR EQUALIZER APO VERSION, ANY PARTICULAR ACOUSTIC RESULT, OR CONTINUED COMPATIBILITY AFTER THIRD-PARTY UPDATES.
+
+6. LIMITATION OF LIABILITY
+TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, THE LICENSOR IS NOT LIABLE FOR INDIRECT, INCIDENTAL, SPECIAL OR CONSEQUENTIAL LOSS, OR LOSS OF DATA, PROFIT OR USE. FOR CLAIMS THAT MAY LAWFULLY BE LIMITED, AGGREGATE LIABILITY IS LIMITED TO THE GREATER OF THE AMOUNT PAID FOR THE SOFTWARE DURING THE PREVIOUS 12 MONTHS OR THE MINIMUM LIABILITY REQUIRED BY MANDATORY LAW.
+
+Nothing excludes liability for wilful misconduct, fraud, gross negligence, death or personal injury where it cannot lawfully be excluded, or any mandatory consumer right.
+
+7. OPEN-SOURCE REDISTRIBUTION
+The user may redistribute source code and derivative works under Apache-2.0. No distributor may claim official support, certification, partnership or endorsement without permission. A distributor is responsible only for additional warranty or liability obligations voluntarily accepted on its own behalf.
+
+8. LOCAL DATA AND LOGS
+The Software processes data locally as described in the Privacy Notice. Local logs may contain a domain, track title/artist, diagnostic information and local file paths. Nothing is transmitted automatically to the developer.
+
+9. TERMINATION AND UPDATES
+These supplemental installer terms stop applying to future use when the user uninstalls the official build. Copyright licenses remain governed only by their respective license texts. Updates may change features and requirements; materially revised supplemental terms require renewed acceptance in Setup.
+
+10. MANDATORY LAW AND SEVERABILITY
+Mandatory law and non-waivable consumer rights prevail. An invalid provision applies only to the maximum lawful extent and the remaining provisions remain effective. This agreement does not create an absolute waiver where the law prohibits one.

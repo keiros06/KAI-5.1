@@ -1,0 +1,38 @@
+CONDITIONS D'INSTALLATION ET AVERTISSEMENT SUR LES RISQUES KAI 5.1
+Version : 1.1.0 • Date d'effet : 12 juillet 2026
+
+Les titulaires des droits sur les fichiers créés par KAI sont indiqués dans NOTICE et l'historique du dépôt officiel ; ils peuvent être contactés via le suivi des problèmes ou le contact de sécurité publié par ce dépôt. Ces conditions supplémentaires concernent l'installation et l'utilisation de la version officielle avec installateur. En cas de refus, l'installation doit être annulée. Ce refus ne supprime ni ne réduit les droits sur le code source ou les copies accordés par Apache-2.0.
+
+1. LICENCE
+Le code source et les fichiers créés par KAI sont fournis sous Apache License 2.0, incluse dans LICENSE. Cette licence permet utilisation, modification et redistribution selon ses conditions. Les composants tiers intégrés restent régis par leurs propres avis dans le dossier LEGAL. Le présent document constate les risques audio et règles d'installation sûre sans réduire les droits accordés par Apache-2.0 ou une licence tierce.
+
+2. OBJET
+KAI 5.1 contrôle le traitement audio et la configuration d'Equalizer APO. Ce n'est ni un dispositif médical, ni une protection auditive, ni un instrument de mesure certifié, ni un système d'urgence ou un produit destiné à un usage où une panne pourrait provoquer une blessure ou un dommage important.
+
+3. RISQUES AUDIO ET RESPONSABILITÉ DE L'UTILISATEUR
+Le Logiciel peut modifier le routage, le gain, l'égalisation, les délais et tout le son envoyé au périphérique Windows sélectionné, et pas uniquement le navigateur. Un routage incorrect, un SPL excessif, l'écrêtage ou un matériel incompatible peuvent provoquer un son soudainement fort, des distorsions, des lésions auditives ou des dommages aux enceintes, casques, amplificateurs et autres équipements.
+
+L'utilisateur doit commencer à faible volume, vérifier chaque canal, conserver une marge de niveau, confirmer la compatibilité du matériel, sauvegarder les configurations importantes et désactiver immédiatement le traitement en cas d'écrêtage, craquement, surchauffe ou comportement anormal. La marge automatique réduit le risque d'écrêtage numérique, mais ne mesure pas le SPL réel et ne garantit pas la sécurité.
+
+4. PRODUITS TIERS
+Le fonctionnement dépend d'Equalizer APO installé séparément, des pilotes, de Windows, de Chrome/Chromium, des sites et du matériel de leurs propriétaires respectifs. Ils peuvent changer ou cesser de fonctionner indépendamment. Une mention de compatibilité n'implique aucune approbation, association ou affiliation. KAI 5.1 utilise un upmix matriciel stéréo vers 5.1 développé indépendamment et n'inclut aucun code, binaire, visuel ou actif propriétaire de lecteurs multimédias tiers.
+
+5. ABSENCE DE GARANTIE
+DANS LA MESURE MAXIMALE AUTORISÉE PAR LA LOI, LE LOGICIEL EST FOURNI « EN L'ÉTAT » ET « SELON DISPONIBILITÉ ». LE CONCÉDANT NE GARANTIT PAS UN FONCTIONNEMENT SANS ERREUR OU ININTERROMPU, LA COMPATIBILITÉ AVEC CHAQUE PILOTE, NAVIGATEUR, SITE, APPAREIL OU VERSION D'EQUALIZER APO, UN RÉSULTAT ACOUSTIQUE PARTICULIER OU LE MAINTIEN DE LA COMPATIBILITÉ APRÈS DES MISES À JOUR TIERCES.
+
+6. LIMITATION DE RESPONSABILITÉ
+Dans la mesure autorisée par la loi, le Concédant n'est pas responsable des dommages indirects, accessoires, spéciaux ou consécutifs, ni des pertes de données, bénéfices ou usage. Pour les réclamations pouvant légalement être limitées, la responsabilité totale est plafonnée au montant le plus élevé entre le prix payé au cours des 12 derniers mois et le minimum imposé par la loi impérative.
+
+Rien n'exclut la responsabilité pour faute intentionnelle, fraude, négligence grave, décès ou dommage corporel lorsqu'elle ne peut être exclue, ni les droits impératifs des consommateurs.
+
+7. REDISTRIBUTION OPEN SOURCE
+Le code source et les œuvres dérivées peuvent être redistribués sous Apache-2.0. Nul ne peut revendiquer support officiel, certification, partenariat ou approbation sans autorisation. Un distributeur répond uniquement des garanties supplémentaires qu'il accepte volontairement en son propre nom.
+
+8. DONNÉES ET JOURNAUX LOCAUX
+Les données sont traitées localement conformément à la Notice de confidentialité. Les journaux peuvent contenir un domaine, le titre/l'artiste, des informations de diagnostic et des chemins locaux. Aucune transmission automatique au développeur n'a lieu.
+
+9. RÉSILIATION ET MISES À JOUR
+Ces conditions supplémentaires de l'installateur cessent de s'appliquer à toute utilisation future de la version officielle après sa désinstallation. Les licences de droits d'auteur restent exclusivement régies par leurs textes respectifs. Les mises à jour peuvent modifier les fonctions et exigences ; des conditions supplémentaires sensiblement modifiées exigent une nouvelle acceptation dans Setup.
+
+10. DROIT IMPÉRATIF ET DIVISIBILITÉ
+Le droit impératif et les droits non renonçables des consommateurs prévalent. Une clause invalide s'applique dans la mesure légale maximale et les autres restent en vigueur. Ce contrat ne crée aucune exonération absolue là où la loi l'interdit.

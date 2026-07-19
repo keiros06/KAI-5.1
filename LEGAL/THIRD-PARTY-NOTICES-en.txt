@@ -1,0 +1,9 @@
+THIRD-PARTY COMPONENTS AND TRADEMARKS
+
+Equalizer APO is installed separately and is not included in KAI 5.1. KAI writes compatible text configuration. Equalizer APO is distributed by its owners under GNU General Public License v2.0. KAI is not their official product and is not supported by them.
+
+The self-contained distribution includes Microsoft .NET Runtime components under the applicable Microsoft .NET Library License. Official LICENSE.txt and DOTNET-THIRD-PARTY-NOTICES.txt are included in the LEGAL folder. Microsoft does not sponsor or support KAI 5.1.
+
+Google Chrome/Chromium is not bundled. Names are used solely to describe compatibility and belong to their respective owners.
+
+KAI Spatial is an independently developed matrix upmix. KAI 5.1 includes no code, binaries, artwork, configuration or other proprietary assets from third-party media players. Third-party marks belong to their respective owners; compatibility references do not imply affiliation or endorsement.

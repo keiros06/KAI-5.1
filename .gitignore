@@ -1,0 +1,15 @@
+dist/
+release/
+.build/
+.package/
+.installer/
+.final-release/
+.smoke/
+.core-smoke/
+.ui-smoke/
+.verify-release/
+**/bin/
+**/obj/
+*.user
+.dotnet10/
+.tools/

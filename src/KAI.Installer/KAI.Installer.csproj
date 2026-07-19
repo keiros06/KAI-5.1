@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AssemblyName>KAI-5.1-Setup</AssemblyName>
+    <AssemblyTitle>KAI 5.1 Setup</AssemblyTitle>
+    <Product>KAI 5.1</Product>
+    <Description>Installer for KAI 5.1</Description>
+    <Version>1.2.0</Version>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>..\SurroundStudio.App\Assets\SurroundStudio.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="$(PayloadZip)" LogicalName="KAI.Payload.zip" Condition="'$(PayloadZip)' != ''" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="KAI.InstallerSmoke" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,48 @@
+.language-picker {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+.language-picker select {
+  min-width: 48px;
+  height: 36px;
+  padding: 0 20px 0 8px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--text);
+  background: var(--panel);
+  font: 700 10px/1 Bahnschrift, "Segoe UI", sans-serif;
+  cursor: pointer;
+  outline: none;
+}
+
+.language-picker select:hover { border-color: var(--accent); }
+.language-picker select:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--accent) 42%, transparent);
+  outline-offset: 2px;
+}
+
+.sr-only {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+.controls-panel summary .summary-title {
+  margin-left: 0;
+  color: var(--text);
+  font-size: inherit;
+  font-weight: 700;
+}
+
+@media (max-width: 390px) {
+  .hero { align-items: flex-start; }
+  .hero-actions { flex-wrap: wrap; justify-content: flex-end; }
+  .status-badge { order: 3; }
+}

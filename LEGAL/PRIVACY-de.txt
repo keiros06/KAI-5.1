@@ -1,0 +1,18 @@
+KAI 5.1 DATENSCHUTZHINWEIS
+Version 1.1.0 • 12. Juli 2026
+
+KAI 5.1 arbeitet lokal. Der Entwickler erhält oder speichert keine Nutzerdaten auf eigenen Servern. Diese Version enthält keine Telemetrie, Werbung, Cloud-Analyse, Datenverkäufe oder automatische Protokollübertragung.
+
+Lokal verarbeitet und gespeichert werden können:
+• Windows-Version sowie Status von Audiogeräten und Equalizer APO zur Diagnose;
+• Einstellungen, Design, Sprache, Presets, Regeln und Kalibrierung;
+• Domain eines unterstützten Tabs, Titel der Seite/des Titels, Interpret, Album und Play/Pause-Status;
+• Fehler, Diagnoseergebnisse und lokale Dateipfade.
+
+Vollständige URLs, Query-Parameter, Cookies, Browser-Cache, Verlauf, Seiteninhalte und der Audiostream werden nicht von KAI erfasst oder übertragen. Die Erweiterung sendet zulässige Metadaten ausschließlich über Chrome Native Messaging an die auf demselben Computer installierte KAI-Anwendung.
+
+Chrome-Berechtigungen: tabs ermittelt die Domain des aktiven unterstützten Tabs; storage speichert Sprache/Design und Popup-Einstellungen lokal; nativeMessaging verbindet die lokale Anwendung. Die Daten werden nicht für Werbung oder Profilbildung genutzt.
+
+Daten liegen in %LOCALAPPDATA%\SurroundStudio und im lokalen Chrome-Erweiterungsspeicher. Einstellungen und Protokolle bleiben bis zur Löschung erhalten. Die Standarddeinstallation kann Kalibrierung und Protokolle behalten; für vollständige Löschung entfernen Sie %LOCALAPPDATA%\SurroundStudio und die Chrome-Erweiterungsdaten.
+
+Künftige optionale Telemetrie muss standardmäßig deaktiviert, separat offengelegt und erneut ausdrücklich akzeptiert werden. Die jetzige Zustimmung erlaubt keine zukünftige Übertragung.
