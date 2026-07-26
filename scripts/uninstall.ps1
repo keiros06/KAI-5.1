@@ -15,6 +15,7 @@ $legacyNativeManifestPath = Join-Path $userStateRoot "native-host.json"
 $nativeRegistryPath = "HKCU:\Software\Google\Chrome\NativeMessagingHosts\com.andrew.surround_studio"
 $installStateRegistryPath = "HKLM:\Software\KAI\KAI 5.1"
 $uninstallRegistryPath = "HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\KAI51"
+$startupRegistryPath = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Run"
 $shortcutPath = Join-Path ([Environment]::GetFolderPath("Programs")) "KAI 5.1.lnk"
 $desktopShortcutPath = Join-Path ([Environment]::GetFolderPath("Desktop")) "KAI 5.1.lnk"
 $utf8 = [Text.UTF8Encoding]::new($false)
@@ -164,6 +165,9 @@ Assert-SafeDestination $destinationRoot $installDirectory $installedExtensionDir
 # Prevent Chrome from respawning the host while the APO configuration is being detached.
 if (Test-Path -LiteralPath $nativeRegistryPath) {
     Remove-Item -LiteralPath $nativeRegistryPath -Recurse -Force
+}
+if (Test-Path -LiteralPath $startupRegistryPath) {
+    Remove-ItemProperty -LiteralPath $startupRegistryPath -Name "KAI51" -Force -ErrorAction SilentlyContinue
 }
 Get-Process -Name "SurroundStudio.App", "SurroundStudio.NativeHost" -ErrorAction SilentlyContinue |
     Stop-Process -Force -ErrorAction SilentlyContinue

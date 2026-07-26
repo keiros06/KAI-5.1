@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "KAI 5.1",
-  "version": "1.2.0",
+  "version": "1.3.6",
   "description": "Объёмный звук 5.1 для музыки и видео в браузере.",
   "minimum_chrome_version": "116",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA00kW2dO19Ehj5MjlBQtUl7Q1l4t/b/3TU4GuSzF8gQgq89AsISZigvBeGstIXXfBQkd84Kafx2QNSEPrAjrBLYPQSnmiIPBdYNnOVvwI5nKpwZwi9R/t7kVqOVQQaTT5pelmVRhNjrcT/BYDos/ZB+4OCRqrEk4OrYZzf8ahoKFtNClFd4UTRKmESBOe0R4NmhtY9tmJvtRFMO5xTlNI/NmuYJLiejJbtIvi4k9NIb0npkVFbhwlg2Z47N5gPYdzueOGJ4gnCbsTCKb+uv/k+svKQ8BniXsI0fO3a0s2Oej2m20U34StMf0ALR4sxoX3M1GvuFm1/Ep2AaILooRwTwIDAQAB",

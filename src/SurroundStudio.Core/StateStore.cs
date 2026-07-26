@@ -5,6 +5,7 @@ namespace SurroundStudio.Core;
 
 public sealed class StateStore
 {
+    private const long MaximumStateBytes = 2 * 1024 * 1024;
     public static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
     {
         WriteIndented = true
@@ -51,6 +52,10 @@ public sealed class StateStore
 
         try
         {
+            if (new FileInfo(AppPaths.StatePath).Length > MaximumStateBytes)
+            {
+                throw new InvalidDataException("Файл состояния KAI 5.1 превышает безопасный размер.");
+            }
             var json = File.ReadAllText(AppPaths.StatePath, Encoding.UTF8);
             var state = JsonSerializer.Deserialize<StudioState>(json, JsonOptions) ?? new StudioState();
             legacyUrlRemoved = !string.IsNullOrEmpty(state.Playback?.Url);

@@ -9,7 +9,7 @@
     <AssemblyTitle>KAI 5.1 Setup</AssemblyTitle>
     <Product>KAI 5.1</Product>
     <Description>Installer for KAI 5.1</Description>
-    <Version>1.2.0</Version>
+    <Version>1.3.6</Version>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>..\SurroundStudio.App\Assets\SurroundStudio.ico</ApplicationIcon>
   </PropertyGroup>

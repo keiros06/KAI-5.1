@@ -192,8 +192,9 @@ internal sealed class MainForm : Form
         AddSlider(levels, "frontLevelDb", "Фронты L/R", -18, 6, 10, "dB");
         AddSlider(levels, "centerLevelDb", "Центр", -24, 3, 10, "dB");
         AddSlider(levels, "surroundLevelDb", "Тылы", -24, 3, 10, "dB");
+        AddSlider(levels, "rearOutputGainDb", "Усиление выхода тылов", 0, 3, 10, "dB");
         AddSlider(levels, "lfeLevelDb", "Сабвуфер / LFE", -24, 6, 10, "dB");
-        AddSlider(levels, "surroundSeparation", "Подавление общего центра в тылах", 0, 1, 100, string.Empty);
+        AddSlider(levels, "surroundSeparation", "Сила атмосферы", 0, 1, 100, string.Empty);
         AddSlider(levels, "surroundDelayMs", "Художественная задержка тылов", 0, 35, 10, "ms");
         flow.Controls.Add(levels);
         return page;
@@ -515,6 +516,7 @@ internal sealed class MainForm : Form
             SetSlider("frontLevelDb", settings.FrontLevelDb);
             SetSlider("centerLevelDb", settings.CenterLevelDb);
             SetSlider("surroundLevelDb", settings.SurroundLevelDb);
+            SetSlider("rearOutputGainDb", settings.RearOutputGainDb);
             SetSlider("lfeLevelDb", settings.LfeLevelDb);
             SetSlider("surroundSeparation", settings.SurroundSeparation);
             SetSlider("surroundDelayMs", settings.SurroundDelayMs);
@@ -561,6 +563,7 @@ internal sealed class MainForm : Form
         settings.FrontLevelDb = SliderValue("frontLevelDb");
         settings.CenterLevelDb = SliderValue("centerLevelDb");
         settings.SurroundLevelDb = SliderValue("surroundLevelDb");
+        settings.RearOutputGainDb = SliderValue("rearOutputGainDb");
         settings.LfeLevelDb = SliderValue("lfeLevelDb");
         settings.SurroundSeparation = SliderValue("surroundSeparation");
         settings.SurroundDelayMs = SliderValue("surroundDelayMs");

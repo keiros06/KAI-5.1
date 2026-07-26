@@ -8,7 +8,7 @@ namespace SurroundStudio.NativeHost;
 
 internal static class Program
 {
-    private const int MaximumMessageBytes = 1024 * 1024;
+    private const int MaximumMessageBytes = 256 * 1024;
     private const int ProtocolVersion = 2;
 
     private static int Main()
@@ -77,7 +77,9 @@ internal static class Program
         string requestId = string.Empty;
         try
         {
-            using var document = JsonDocument.Parse(requestJson);
+            using var document = JsonDocument.Parse(
+                requestJson,
+                new JsonDocumentOptions { MaxDepth = 16, AllowTrailingCommas = false });
             var root = document.RootElement;
             if (root.ValueKind != JsonValueKind.Object)
             {

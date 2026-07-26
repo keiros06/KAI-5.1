@@ -7,8 +7,12 @@ namespace SurroundStudio.Core;
 public static class ApoConfigGenerator
 {
     private const double SpeedOfSoundMetersPerSecond = 343.0;
-    private const double SafetyMarginDb = 0.5;
+    private const double SafetyMarginDb = 0.0;
     private const double ImportedEqReserveDb = 6.0;
+    private const double SurroundBlendScale = 0.35;
+    private const double SpatialDirectCoefficient = 0.55;
+    private const double SpatialCrossCoefficient = 0.45;
+    private const double SpatialHighPassHz = 110.0;
 
     public static ApoBuildResult Build(StudioState state)
     {
@@ -28,11 +32,17 @@ public static class ApoConfigGenerator
         }
 
         var profile = PresetCatalog.Resolve(settings, state.Playback, out var effectivePreset);
+        if (effectivePreset.Equals("stereo", StringComparison.OrdinalIgnoreCase))
+        {
+            builder.AppendLine("# Preset: stereo");
+            builder.AppendLine("# STEREO PASSTHROUGH: no KAI gain, EQ, calibration or rematrix.");
+            builder.AppendLine("Stage: post-mix");
+            return new ApoBuildResult(builder.ToString(), true, "stereo");
+        }
         var resolvedLayout = DiagnosticsService.ResolveChannelLayout(settings.ChannelLayout);
         var rearLeft = resolvedLayout == "side" ? "SL" : "RL";
         var rearRight = resolvedLayout == "side" ? "SR" : "RR";
         var requestedPreampDb = profile.HeadroomDb + settings.MasterGainDb;
-        var estimatedMatrixPeakDb = EstimateMatrixPeakDb(profile);
         var maximumTrimDb = settings.CalibrationEnabled
             ? settings.Channels.Values.Max(channel => channel.TrimDb)
             : 0;
@@ -40,7 +50,8 @@ public static class ApoConfigGenerator
         var graphicEqReserveDb = settings.GraphicEqEnabled
             ? Math.Max(0, settings.GraphicEqGainsDb.Values.Max())
             : 0;
-        var safePreampDb = -(estimatedMatrixPeakDb + Math.Max(0, maximumTrimDb) + eqReserveDb + graphicEqReserveDb + SafetyMarginDb);
+        var safePreampDb =
+            -(Math.Max(0, maximumTrimDb) + eqReserveDb + graphicEqReserveDb + SafetyMarginDb);
         var appliedPreampDb = Math.Min(requestedPreampDb, safePreampDb);
 
         builder.AppendLine($"# Preset: {effectivePreset}");
@@ -60,6 +71,15 @@ public static class ApoConfigGenerator
         builder.AppendLine("Channel: ALL");
         builder.AppendLine($"Preamp: {Number(appliedPreampDb)} dB");
         AppendGraphicEqualizer(builder, settings);
+        AppendRearOutputGain(
+            builder,
+            settings,
+            profile,
+            rearLeft,
+            rearRight,
+            appliedPreampDb,
+            eqReserveDb,
+            graphicEqReserveDb);
         AppendCalibration(builder, settings, rearLeft, rearRight);
         builder.AppendLine("Channel: ALL");
         builder.AppendLine("Stage: post-mix");
@@ -140,8 +160,30 @@ public static class ApoConfigGenerator
         var front = DbToLinear(profile.FrontLevelDb);
         var center = DbToLinear(profile.CenterLevelDb) * 0.5;
         var lfe = DbToLinear(profile.LfeLevelDb) * 0.5;
-        var surround = DbToLinear(profile.SurroundLevelDb);
-        var surroundCross = surround * profile.SurroundSeparation;
+        var rawSurround = DbToLinear(profile.SurroundLevelDb);
+        var ambientRear = UsesAmbientRear(profile);
+        double surround;
+        double surroundCross;
+        string rearOperator;
+        if (ambientRear)
+        {
+            // Spatial always keeps the same 55/45 Mid/Side extraction.
+            // The user control scales the finished Side signal as a whole,
+            // so center rejection and phase relationship never drift.
+            var sideStrength = Math.Clamp(profile.SurroundSeparation, 0.0, 1.0);
+            var spatialGain = rawSurround * sideStrength;
+            surround = spatialGain * SpatialDirectCoefficient;
+            surroundCross = spatialGain * SpatialCrossCoefficient;
+            rearOperator = "+-";
+        }
+        else
+        {
+            var rawSurroundCross = rawSurround * profile.SurroundSeparation * SurroundBlendScale;
+            var surroundNormalization = Math.Max(1.0, rawSurround + rawSurroundCross);
+            surround = rawSurround / surroundNormalization;
+            surroundCross = rawSurroundCross / surroundNormalization;
+            rearOperator = "+";
+        }
 
         builder.AppendLine("Stage: pre-mix");
         builder.AppendLine("Channel: ALL");
@@ -160,21 +202,43 @@ public static class ApoConfigGenerator
             $"R={Number(front)}*R",
             $"C={Number(center)}*L+{Number(center)}*R",
             $"LFE={Number(lfe)}*L+{Number(lfe)}*R",
-            // Equalizer APO separates Copy terms with '+'. A negative
-            // coefficient must be written as "+-x*channel".
-            $"{rearLeft}={Number(surround)}*L+-{Number(surroundCross)}*R",
-            $"{rearRight}={Number(surround)}*R+-{Number(surroundCross)}*L"
+            $"{rearLeft}={Number(surround)}*L{rearOperator}{Number(surroundCross)}*R",
+            $"{rearRight}={Number(surround)}*R{rearOperator}{Number(surroundCross)}*L"
         }));
 
         if (settings.BassManagementEnabled)
         {
             AppendLinkwitzRileyHighPass(builder, "L R", settings.FrontCrossoverHz);
             AppendLinkwitzRileyHighPass(builder, "C", settings.CenterCrossoverHz);
-            AppendLinkwitzRileyHighPass(builder, $"{rearLeft} {rearRight}", settings.SurroundCrossoverHz);
+            if (!ambientRear)
+            {
+                AppendLinkwitzRileyHighPass(builder, $"{rearLeft} {rearRight}", settings.SurroundCrossoverHz);
+            }
+        }
+        if (ambientRear)
+        {
+            AppendLinkwitzRileyHighPass(builder, $"{rearLeft} {rearRight}", SpatialHighPassHz);
         }
 
-        AppendBandLimit(builder, "C", profile.CenterHighPassHz, profile.CenterLowPassHz);
-        AppendBandLimit(builder, $"{rearLeft} {rearRight}", profile.SurroundHighPassHz, profile.SurroundLowPassHz);
+        if (settings.BassManagementEnabled)
+        {
+            // The Linkwitz-Riley crossover above already contains two HP
+            // stages. Adding the profile HP again made satellites needlessly
+            // thin, so only the upper band limit belongs here.
+            AppendLowPass(builder, "C", profile.CenterLowPassHz);
+            if (!ambientRear)
+            {
+                AppendLowPass(builder, $"{rearLeft} {rearRight}", profile.SurroundLowPassHz);
+            }
+        }
+        else
+        {
+            AppendBandLimit(builder, "C", profile.CenterHighPassHz, profile.CenterLowPassHz);
+            if (!ambientRear)
+            {
+                AppendBandLimit(builder, $"{rearLeft} {rearRight}", profile.SurroundHighPassHz, profile.SurroundLowPassHz);
+            }
+        }
         builder.AppendLine("Channel: LFE");
         builder.AppendLine($"Filter: ON LP Fc {Number(settings.LfeLowPassHz)} Hz");
 
@@ -268,27 +332,68 @@ public static class ApoConfigGenerator
             $"{band.FrequencyHz} {Number(settings.GraphicEqGainsDb[band.Key])}")));
     }
 
-    private static double EstimateMatrixPeakDb(MixProfile profile)
-    {
-        if (!profile.UpmixEnabled)
-        {
-            return Math.Max(0, profile.FrontLevelDb);
-        }
-
-        var front = DbToLinear(profile.FrontLevelDb);
-        var center = DbToLinear(profile.CenterLevelDb);
-        var lfe = DbToLinear(profile.LfeLevelDb);
-        var surround = DbToLinear(profile.SurroundLevelDb) * (1 + profile.SurroundSeparation);
-        var peak = Math.Max(Math.Max(front, center), Math.Max(lfe, surround));
-        return Math.Max(0, 20.0 * Math.Log10(Math.Max(peak, 0.000001)));
-    }
-
     private static void AppendBandLimit(StringBuilder builder, string channels, double highPassHz, double lowPassHz)
     {
         builder.AppendLine($"Channel: {channels}");
         builder.AppendLine($"Filter: ON HP Fc {Number(highPassHz)} Hz");
         builder.AppendLine($"Filter: ON LP Fc {Number(lowPassHz)} Hz");
     }
+
+    private static void AppendLowPass(StringBuilder builder, string channels, double lowPassHz)
+    {
+        builder.AppendLine($"Channel: {channels}");
+        builder.AppendLine($"Filter: ON LP Fc {Number(lowPassHz)} Hz");
+    }
+
+    private static void AppendRearOutputGain(
+        StringBuilder builder,
+        StudioSettings settings,
+        MixProfile profile,
+        string rearLeft,
+        string rearRight,
+        double appliedGlobalPreampDb,
+        double importedEqReserveDb,
+        double graphicEqReserveDb)
+    {
+        if (!profile.UpmixEnabled || !UsesSpatialRearOutputGain(profile) || settings.RearOutputGainDb < 0.01)
+        {
+            return;
+        }
+
+        var requestedGainDb = settings.RearOutputGainDb;
+        var matrixPeak = DbToLinear(profile.SurroundLevelDb) *
+                         Math.Clamp(profile.SurroundSeparation, 0.0, 1.0) *
+                         (SpatialDirectCoefficient + SpatialCrossCoefficient);
+        var matrixPeakDb = 20.0 * Math.Log10(Math.Max(matrixPeak, 0.000001));
+        var rearCalibrationDb = settings.CalibrationEnabled
+            ? Math.Max(0, Math.Max(settings.Channels["RL"].TrimDb, settings.Channels["RR"].TrimDb))
+            : 0;
+        var rearPeakBeforeGainDb =
+            matrixPeakDb +
+            appliedGlobalPreampDb +
+            importedEqReserveDb +
+            graphicEqReserveDb +
+            rearCalibrationDb;
+        var safeRearGainDb = Math.Max(0, -rearPeakBeforeGainDb);
+        var appliedRearGainDb = Math.Min(requestedGainDb, safeRearGainDb);
+
+        builder.AppendLine(
+            $"# Spatial post-matrix rear output gain: requested {Number(requestedGainDb)} dB, " +
+            $"applied {Number(appliedRearGainDb)} dB");
+        if (appliedRearGainDb >= 0.01)
+        {
+            builder.AppendLine($"Channel: {rearLeft} {rearRight}");
+            builder.AppendLine($"Preamp: {Number(appliedRearGainDb)} dB");
+            builder.AppendLine("Channel: ALL");
+        }
+    }
+
+    private static bool UsesAmbientRear(MixProfile profile) =>
+        profile.Name.Equals("jetaudio", StringComparison.OrdinalIgnoreCase) ||
+        profile.Name.Equals("reference", StringComparison.OrdinalIgnoreCase);
+
+    private static bool UsesSpatialRearOutputGain(MixProfile profile) =>
+        profile.Name.Equals("jetaudio", StringComparison.OrdinalIgnoreCase);
 
     private static void AppendLinkwitzRileyHighPass(StringBuilder builder, string channels, double frequencyHz)
     {

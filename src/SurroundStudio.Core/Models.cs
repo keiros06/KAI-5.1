@@ -4,7 +4,7 @@ namespace SurroundStudio.Core;
 
 public sealed class StudioSettings
 {
-    public int SchemaVersion { get; set; } = 5;
+    public int SchemaVersion { get; set; } = 6;
     public bool Enabled { get; set; }
     public bool AutoSwitch { get; set; } = true;
     public bool UpmixEnabled { get; set; } = true;
@@ -18,6 +18,7 @@ public sealed class StudioSettings
     public double FrontLevelDb { get; set; }
     public double CenterLevelDb { get; set; } = -6.5;
     public double SurroundLevelDb { get; set; } = -4.5;
+    public double RearOutputGainDb { get; set; }
     public double LfeLevelDb { get; set; } = -7.0;
     public double SurroundSeparation { get; set; } = 0.68;
     public double SurroundDelayMs { get; set; } = 13.0;
@@ -135,7 +136,7 @@ public static class SettingsSanitizer
     {
         var settings = value ?? new StudioSettings();
         var previousSchema = settings.SchemaVersion;
-        settings.SchemaVersion = 5;
+        settings.SchemaVersion = 6;
         settings.PresetName = PresetCatalog.Contains(settings.PresetName) ? settings.PresetName : "immersive";
         settings.ChannelLayout = previousSchema < 2
             ? "auto"
@@ -152,12 +153,30 @@ public static class SettingsSanitizer
         {
             settings.LfeLowPassHz = 120;
         }
+        if (previousSchema < 6)
+        {
+            settings.RearOutputGainDb = 0;
+        }
         settings.HeadroomDb = Clamp(settings.HeadroomDb, -18, 0, 0);
-        settings.MasterGainDb = Clamp(settings.MasterGainDb, -18, 12, 0);
-        settings.FrontLevelDb = Clamp(settings.FrontLevelDb, -18, 6, 0);
-        settings.CenterLevelDb = Clamp(settings.CenterLevelDb, -24, 3, -6.5);
-        settings.SurroundLevelDb = Clamp(settings.SurroundLevelDb, -24, 12, -4.5);
-        settings.LfeLevelDb = Clamp(settings.LfeLevelDb, -24, 6, -7);
+        settings.MasterGainDb = Clamp(settings.MasterGainDb, -18, 0, 0);
+        settings.FrontLevelDb = Clamp(settings.FrontLevelDb, -18, 0, 0);
+        settings.CenterLevelDb = Clamp(settings.CenterLevelDb, -24, 0, -6.5);
+        settings.SurroundLevelDb = Clamp(settings.SurroundLevelDb, -24, 0, -4.5);
+        settings.RearOutputGainDb = Clamp(settings.RearOutputGainDb, 0, 3, 0);
+        settings.LfeLevelDb = Clamp(settings.LfeLevelDb, -24, 0, -7);
+        // Channel levels are a relative balance. Keep the loudest channel at
+        // unity so lowering every slider cannot accidentally mute the system;
+        // MasterGainDb remains the explicit whole-system attenuation control.
+        var highestChannelLevel = Math.Max(
+            Math.Max(settings.FrontLevelDb, settings.CenterLevelDb),
+            Math.Max(settings.SurroundLevelDb, settings.LfeLevelDb));
+        if (highestChannelLevel < 0)
+        {
+            settings.FrontLevelDb -= highestChannelLevel;
+            settings.CenterLevelDb -= highestChannelLevel;
+            settings.SurroundLevelDb -= highestChannelLevel;
+            settings.LfeLevelDb -= highestChannelLevel;
+        }
         settings.SurroundSeparation = Clamp(settings.SurroundSeparation, 0, 1, 0.68);
         settings.SurroundDelayMs = Clamp(settings.SurroundDelayMs, 0, 35, 13);
         settings.CenterHighPassHz = Clamp(settings.CenterHighPassHz, 40, 500, 120);

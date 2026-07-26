@@ -35,6 +35,7 @@ internal sealed partial class StudioForm : Form
     private readonly StudioToggle _calibrationToggle;
     private readonly StudioToggle _bassManagementToggle;
     private readonly StudioToggle _graphicEqToggle;
+    private readonly StudioToggle _startWithWindowsToggle;
     private readonly StudioSelect _layoutCombo;
     private readonly TextBox _domainsText = new();
     private readonly DataGridView _rulesGrid = new();
@@ -50,9 +51,15 @@ internal sealed partial class StudioForm : Form
     private bool _meterMetadataLoaded;
     private string _meterEndpointId = string.Empty;
 
-    public StudioForm()
+    public StudioForm() : this(false)
     {
+    }
+
+    internal StudioForm(bool startHidden)
+    {
+        _startHidden = startHidden;
         Text = "KAI 5.1";
+        Icon = System.Drawing.Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         StartPosition = FormStartPosition.CenterScreen;
         MinimumSize = new Size(1040, 720);
         Size = new Size(1380, 900);
@@ -84,6 +91,7 @@ internal sealed partial class StudioForm : Form
         _calibrationToggle = new StudioToggle(_theme, "Учитывать расстояние до колонок");
         _bassManagementToggle = new StudioToggle(_theme, "Направлять низкие частоты в сабвуфер");
         _graphicEqToggle = new StudioToggle(_theme, "Включить эквалайзер");
+        _startWithWindowsToggle = new StudioToggle(_theme, "Запускать KAI 5.1 вместе с Windows");
 
         var root = new TableLayoutPanel
         {
@@ -109,10 +117,19 @@ internal sealed partial class StudioForm : Form
 
         BuildPages();
         UiText.Apply(this);
+        InitializeTray();
         ShowPage("mix");
         WireEvents();
         LoadState();
-        Shown += (_, _) => ApplyWindowPreference();
+        Shown += (_, _) =>
+        {
+            ApplyWindowPreference();
+            if (_startHidden)
+            {
+                _startHidden = false;
+                HideToTray(showNotice: false);
+            }
+        };
 
         _refreshTimer.Tick += (_, _) => RefreshRuntimeState();
         _refreshTimer.Start();
@@ -333,7 +350,7 @@ internal sealed partial class StudioForm : Form
             ("reference", "Нейтральный"),
             ("immersive", "Объёмный"),
             ("club", "Клуб"),
-            ("stereo", "Стерео"),
+            ("stereo", "Только фронты (стерео)"),
             ("native51", "Исходный 5.1")
         })
         {
@@ -359,15 +376,16 @@ internal sealed partial class StudioForm : Form
         var levels = AddCard(
             flow,
             "Уровни и пространство",
-            "KAI автоматически защищает звук от перегрузки при усилении отдельных колонок.",
+            "0 дБ — максимальный безопасный уровень. Для общей громкости используй Windows или усилитель.",
             fullWidth: true);
-        AddSlider(levels, "masterGainDb", "Общая громкость", -18, 12, 0.1, 1, "дБ");
-        AddSlider(levels, "headroomDb", "Защита от перегрузки", -18, 0, 0.1, 1, "дБ");
-        AddSlider(levels, "frontLevelDb", "Передние колонки", -18, 6, 0.1, 1, "дБ");
-        AddSlider(levels, "centerLevelDb", "Центр", -24, 3, 0.1, 1, "дБ");
-        AddSlider(levels, "surroundLevelDb", "Тылы", -24, 12, 0.1, 1, "дБ");
-        AddSlider(levels, "lfeLevelDb", "Сабвуфер", -24, 6, 0.1, 1, "дБ");
-        AddSlider(levels, "surroundSeparation", "Пространство тылов", 0, 1, 0.01, 0, "%", 100);
+        AddSlider(levels, "masterGainDb", "Общий уровень", -18, 0, 0.1, 1, "дБ");
+        AddSlider(levels, "headroomDb", "Дополнительное снижение", -18, 0, 0.1, 1, "дБ");
+        AddSlider(levels, "frontLevelDb", "Передние колонки", -18, 0, 0.1, 1, "дБ");
+        AddSlider(levels, "centerLevelDb", "Центр", -24, 0, 0.1, 1, "дБ");
+        AddSlider(levels, "surroundLevelDb", "Тылы", -24, 0, 0.1, 1, "дБ");
+        AddSlider(levels, "lfeLevelDb", "Сабвуфер", -24, 0, 0.1, 1, "дБ");
+        AddSlider(levels, "surroundSeparation", "Сила атмосферы", 0, 1, 0.01, 0, "%", 100);
+        AddSlider(levels, "rearOutputGainDb", "Усиление выхода тылов", 0, 3, 0.1, 1, "дБ");
         AddSlider(levels, "surroundDelayMs", "Задержка тылов", 0, 35, 0.1, 1, "мс");
         var resetLevels = StudioUi.Button(_theme, "Сбросить только уровни профиля");
         resetLevels.Margin = new Padding(0, 12, 0, 0);
@@ -807,7 +825,7 @@ internal sealed partial class StudioForm : Form
         foreach (var toggle in new[]
         {
             _enabledToggle, _autoSwitchToggle, _upmixToggle, _calibrationToggle, _bassManagementToggle
-            , _graphicEqToggle
+            , _graphicEqToggle, _startWithWindowsToggle
         })
         {
             toggle.CheckedChanged += MarkDirty;
@@ -869,6 +887,7 @@ internal sealed partial class StudioForm : Form
             _calibrationToggle.Checked = settings.CalibrationEnabled;
             _bassManagementToggle.Checked = settings.BassManagementEnabled;
             _graphicEqToggle.Checked = settings.GraphicEqEnabled;
+            _startWithWindowsToggle.Checked = StartupRegistration.IsEnabled;
             _layoutCombo.SelectedValue = settings.ChannelLayout is "rear" or "side"
                 ? settings.ChannelLayout
                 : "auto";
@@ -880,6 +899,7 @@ internal sealed partial class StudioForm : Form
             SetSlider("surroundLevelDb", settings.SurroundLevelDb);
             SetSlider("lfeLevelDb", settings.LfeLevelDb);
             SetSlider("surroundSeparation", settings.SurroundSeparation);
+            SetSlider("rearOutputGainDb", settings.RearOutputGainDb);
             SetSlider("surroundDelayMs", settings.SurroundDelayMs);
             foreach (var band in GraphicEqualizer.Bands)
             {
@@ -921,7 +941,10 @@ internal sealed partial class StudioForm : Form
     private StudioSettings CollectSettings()
     {
         _rulesGrid.EndEdit();
-        var settings = _state.Settings;
+        // UI edits are a draft until Apply. Never mutate the last persisted
+        // state here, otherwise the refresh timer mistakes a local preset
+        // click for a newer preset arriving from the extension.
+        var settings = CloneSettings(_state.Settings);
         settings.PresetName = _selectedPreset;
         settings.Enabled = _enabledToggle.Checked;
         settings.AutoSwitch = _autoSwitchToggle.Checked;
@@ -940,6 +963,7 @@ internal sealed partial class StudioForm : Form
         settings.SurroundLevelDb = SliderValue("surroundLevelDb");
         settings.LfeLevelDb = SliderValue("lfeLevelDb");
         settings.SurroundSeparation = SliderValue("surroundSeparation");
+        settings.RearOutputGainDb = SliderValue("rearOutputGainDb");
         settings.SurroundDelayMs = SliderValue("surroundDelayMs");
         settings.GraphicEqGainsDb = GraphicEqualizer.Bands.ToDictionary(
             band => band.Key,
@@ -984,6 +1008,7 @@ internal sealed partial class StudioForm : Form
         try
         {
             _state = _controller.SaveSettings(CollectSettings());
+            StartupRegistration.SetEnabled(_startWithWindowsToggle.Checked);
             PopulateSettings(_state.Settings);
             RefreshStatus(_state);
             _saveStateLabel.Text = UiText.T(_state.LastError.Length > 0 ? "Не удалось применить настройки" : "Изменения применены");
@@ -1036,6 +1061,7 @@ internal sealed partial class StudioForm : Form
             SetSlider("surroundLevelDb", defaults.SurroundLevelDb);
             SetSlider("lfeLevelDb", defaults.LfeLevelDb);
             SetSlider("surroundSeparation", defaults.SurroundSeparation);
+            SetSlider("rearOutputGainDb", 0);
             SetSlider("surroundDelayMs", defaults.SurroundDelayMs);
         }
         finally
@@ -1169,7 +1195,23 @@ internal sealed partial class StudioForm : Form
             _state.EffectiveActive = latest.EffectiveActive;
             _state.EffectivePreset = latest.EffectivePreset;
             _state.LastError = latest.LastError;
-            if (!_dirty)
+            if (_dirty &&
+                !_state.Settings.PresetName.Equals(latest.Settings.PresetName, StringComparison.OrdinalIgnoreCase))
+            {
+                // A preset click in the extension is an explicit user action.
+                // Preserve locally edited sliders, but do not let a later
+                // desktop Apply overwrite that newly selected preset.
+                _selectedPreset = latest.Settings.PresetName;
+                _state.Settings.PresetName = latest.Settings.PresetName;
+                _upmixToggle.Checked = latest.Settings.UpmixEnabled;
+                UpdatePresetButtons();
+            }
+            else if (!_dirty && SettingsChanged(_state.Settings, latest.Settings))
+            {
+                _state.Settings = latest.Settings;
+                PopulateSettings(latest.Settings);
+            }
+            else if (!_dirty)
             {
                 _state.Settings = latest.Settings;
             }
@@ -1252,6 +1294,11 @@ internal sealed partial class StudioForm : Form
         {
             status = "НУЖНА ПРОВЕРКА";
             statusColor = _theme.Danger;
+        }
+        else if (state.EffectivePreset.Equals("stereo", StringComparison.OrdinalIgnoreCase))
+        {
+            status = "СТЕРЕО";
+            statusColor = _theme.Accent;
         }
         else if (state.EffectiveActive)
         {
@@ -1395,6 +1442,12 @@ internal sealed partial class StudioForm : Form
 
     private void OnFormClosing(object? sender, FormClosingEventArgs eventArgs)
     {
+        if (eventArgs.CloseReason == CloseReason.UserClosing && !_exitRequested)
+        {
+            eventArgs.Cancel = true;
+            HideToTray();
+            return;
+        }
         if (!_dirty || eventArgs.CloseReason == CloseReason.WindowsShutDown)
         {
             return;
@@ -1408,6 +1461,7 @@ internal sealed partial class StudioForm : Form
         if (result == DialogResult.Cancel || (result == DialogResult.Yes && !SaveAll()))
         {
             eventArgs.Cancel = true;
+            _exitRequested = false;
         }
     }
 
@@ -1437,11 +1491,22 @@ internal sealed partial class StudioForm : Form
         "reference" => UiText.T("Нейтральный"),
         "immersive" => UiText.T("Объёмный"),
         "club" => UiText.T("Клуб"),
-        "stereo" => UiText.T("Стерео"),
+        "stereo" => UiText.T("Только фронты (стерео)"),
         "native51" => UiText.T("Исходный 5.1"),
         "error" => UiText.T("ошибка"),
         _ => UiText.T("обход")
     };
+
+    private static bool SettingsChanged(StudioSettings current, StudioSettings latest) =>
+        !string.Equals(
+            System.Text.Json.JsonSerializer.Serialize(current, StateStore.JsonOptions),
+            System.Text.Json.JsonSerializer.Serialize(latest, StateStore.JsonOptions),
+            StringComparison.Ordinal);
+
+    private static StudioSettings CloneSettings(StudioSettings settings) =>
+        System.Text.Json.JsonSerializer.Deserialize<StudioSettings>(
+            System.Text.Json.JsonSerializer.Serialize(settings, StateStore.JsonOptions),
+            StateStore.JsonOptions) ?? new StudioSettings();
 
     private static void Launch(string fileName, string arguments = "")
     {
@@ -1458,6 +1523,7 @@ internal sealed partial class StudioForm : Form
     {
         if (disposing)
         {
+            DisposeTray();
             _refreshTimer.Dispose();
             _meterTimer.Dispose();
         }

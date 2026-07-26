@@ -13,11 +13,17 @@ const worker = fs.readFileSync(path.join(extension, "sw.js"), "utf8");
 
 assert(manifest.manifest_version === 3, "manifest is not MV3");
 assert(manifest.name === "KAI 5.1", "unexpected product name");
-assert(manifest.version === "1.2.0", "release manifest version is stale");
+assert(manifest.version === "1.3.6", "release manifest version is stale");
 for (const jargon of ["Native Host", "APO configuration", "Конфигурация APO", "ОШИБКА DSP", "DSP · 5.1", "LOCAL PROCESSING"]) {
   assert(!popupHtml.includes(jargon) && !popupJs.includes(jargon), "technical jargon remains visible: " + jargon);
 }
 assert(manifest.action.default_popup === "popup.html", "popup is not registered");
+for (const id of ["centerLevelDb", "surroundLevelDb", "lfeLevelDb"]) {
+  assert(new RegExp(`id="${id}"[^>]+max="0"`, "u").test(popupHtml), `${id} still permits unsafe positive gain`);
+}
+assert(/id="rearOutputGainDb"[^>]+min="0"[^>]+max="3"/u.test(popupHtml),
+  "rear output gain does not use the safe 0..3 dB range");
+assert(popupHtml.includes('data-i18n="balanceSafeHint"'), "safe balance explanation is missing");
 
 const digest = crypto.createHash("sha256")
   .update(Buffer.from(manifest.key, "base64"))
@@ -39,7 +45,7 @@ for (const relative of [
 for (const id of [
   "app", "themeButton", "statusBadge", "connectionDot", "domainLine", "trackLine",
   "artistLine", "profileLine", "enabledCheck", "autoSwitchCheck", "headroomDb",
-  "centerLevelDb", "surroundLevelDb", "lfeLevelDb", "saveQuickButton",
+  "centerLevelDb", "surroundLevelDb", "rearOutputGainDb", "rearOutputGainDbValue", "lfeLevelDb", "saveQuickButton",
   "openAppButton", "feedback"
 ]) {
   assert(popupHtml.includes('id="' + id + '"'), "popup element missing: " + id);
@@ -52,6 +58,20 @@ assert(worker.includes("publishSelectedPlayback"), "playback resync missing");
 assert(worker.includes("MAX_AUTOMATIC_RECONNECT_ATTEMPTS"), "native reconnect attempts are not bounded");
 assert(worker.includes("automaticReconnectAttempts >= MAX_AUTOMATIC_RECONNECT_ATTEMPTS"), "native reconnect loop is not capped");
 assert(worker.includes("entry.playback.playing || entry.audible"), "Chrome audible fallback is missing");
+assert(popupJs.includes('state.effectivePreset || settings.presetName') &&
+       popupJs.includes('t("stereoDescription")'),
+  "stereo passthrough status is missing");
+assert(popupJs.includes("let quickBalanceDirty = false") &&
+       popupJs.includes("if (!quickBalanceDirty)") &&
+       popupJs.includes("quickBalanceDirty = true"),
+  "quick-balance draft is overwritten by background refresh");
+assert(popupJs.includes("settings.rearOutputGainDb = Number(elements.rearOutputGainDb.value)"),
+  "rear output gain is not saved by quick balance");
+assert(worker.includes("POPUP_COMMANDS.has(message.command)"), "popup native-command allowlist is missing");
+assert(worker.includes("!isSupportedUrl(sender.tab.url || \"\")"), "playback sender URL is not validated");
+
+const pageBridge = fs.readFileSync(path.join(extension, "page-bridge.js"), "utf8");
+assert(pageBridge.includes("const PAUSE_GRACE_MS = 5000"), "track transition grace is too short");
 
 for (const file of fs.readdirSync(extension).filter((name) => name.endsWith(".js"))) {
   const text = fs.readFileSync(path.join(extension, file), "utf8");

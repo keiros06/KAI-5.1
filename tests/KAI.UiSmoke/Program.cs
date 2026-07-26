@@ -1,11 +1,22 @@
 using System.Drawing.Imaging;
 using SurroundStudio.App;
+using SurroundStudio.Core;
 
 Application.SetHighDpiMode(HighDpiMode.PerMonitorV2);
 Application.EnableVisualStyles();
 Application.SetCompatibleTextRenderingDefault(false);
 
 TestDeviceSelectorLaunchPlan();
+TestStartupCommand();
+
+var projectRoot = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", ".."));
+var runtimeRoot = Path.Combine(projectRoot, ".ui-smoke", "runtime");
+var apoRoot = Path.Combine(runtimeRoot, "apo");
+if (Directory.Exists(runtimeRoot)) Directory.Delete(runtimeRoot, true);
+Directory.CreateDirectory(apoRoot);
+Environment.SetEnvironmentVariable("SURROUND_STUDIO_LOCAL_ROOT", Path.Combine(runtimeRoot, "local"));
+Environment.SetEnvironmentVariable("SURROUND_STUDIO_APO_CONFIG_PATH", apoRoot);
+Environment.SetEnvironmentVariable("SURROUND_STUDIO_APO_INSTALL_PATH", runtimeRoot);
 
 var output = args.Length > 0
     ? Path.GetFullPath(args[0])
@@ -25,6 +36,8 @@ form.PerformLayout();
 foreach (Control child in form.Controls) child.PerformLayout();
 form.Refresh();
 Application.DoEvents();
+if (form.Icon is null)
+    throw new InvalidOperationException("The main window icon is missing.");
 
 using var bitmap = new Bitmap(form.Width, form.Height, PixelFormat.Format32bppArgb);
 form.DrawToBitmap(bitmap, new Rectangle(Point.Empty, bitmap.Size));
@@ -53,10 +66,21 @@ foreach (var genre in new[] { "Рок / Rock", "Хип-хоп / Hip-Hop", "Рн�
 }
 if (!Descendants(form).OfType<StudioButton>().Any(button => button.Text == UiText.T("Настройки")))
     throw new InvalidOperationException("The settings navigation page is missing.");
+if (!Descendants(form).OfType<StudioToggle>().Any(toggle => toggle.Text == UiText.T("Запускать KAI 5.1 вместе с Windows")))
+    throw new InvalidOperationException("The Windows startup setting is missing.");
 if (!Descendants(form).OfType<StudioSelect>().Any(select => select.AccessibleName == UiText.T("Сохранённые настройки эквалайзера")))
     throw new InvalidOperationException("The custom EQ preset selector is missing.");
 
 TestSelectMenuLifecycle(form);
+TestExtensionPresetSynchronization(form);
+form.Close();
+Application.DoEvents();
+if (form.IsDisposed || form.Visible || form.ShowInTaskbar)
+    throw new InvalidOperationException("Closing the window did not keep KAI 5.1 safely in the tray.");
+form.RestoreFromTray();
+Application.DoEvents();
+if (!form.Visible || !form.ShowInTaskbar)
+    throw new InvalidOperationException("KAI 5.1 could not be restored from the tray.");
 
 Console.WriteLine($"ui-layout-smoke: ok ({form.Width}x{form.Height})");
 Console.WriteLine(output);
@@ -142,4 +166,45 @@ static void TestDeviceSelectorLaunchPlan()
     {
         if (Directory.Exists(root)) Directory.Delete(root, true);
     }
+}
+
+static void TestStartupCommand()
+{
+    var command = StartupRegistration.BuildCommand(Application.ExecutablePath);
+    if (!command.StartsWith('"') || !command.EndsWith("\" --background", StringComparison.Ordinal))
+    {
+        throw new InvalidOperationException("The Windows startup command is not quoted or is missing background mode.");
+    }
+}
+
+static void TestExtensionPresetSynchronization(StudioForm form)
+{
+    var setDirty = typeof(StudioForm).GetMethod(
+        "SetDirty",
+        System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!;
+    var refresh = typeof(StudioForm).GetMethod(
+        "RefreshRuntimeState",
+        System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!;
+    var selectPreset = typeof(StudioForm).GetMethod(
+        "SelectPreset",
+        System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!;
+    var selectedPreset = typeof(StudioForm).GetField(
+        "_selectedPreset",
+        System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!;
+
+    setDirty.Invoke(form, new object[] { true });
+    new StudioController().ApplyPreset("stereo");
+    refresh.Invoke(form, Array.Empty<object>());
+    if (!string.Equals(selectedPreset.GetValue(form) as string, "stereo", StringComparison.Ordinal))
+    {
+        throw new InvalidOperationException("A preset selected in the extension is overwritten by a dirty desktop form.");
+    }
+
+    selectPreset.Invoke(form, new object[] { "club" });
+    refresh.Invoke(form, Array.Empty<object>());
+    if (!string.Equals(selectedPreset.GetValue(form) as string, "club", StringComparison.Ordinal))
+    {
+        throw new InvalidOperationException("A local preset draft is overwritten by the desktop refresh timer.");
+    }
+    setDirty.Invoke(form, new object[] { false });
 }

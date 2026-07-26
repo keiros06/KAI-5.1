@@ -69,7 +69,15 @@ if (smallBounds.Right > 1024 || smallBounds.Bottom > 700 || smallBounds.Width < 
 {
     throw new InvalidOperationException($"Installer small-screen bounds escape the working area: {smallBounds}");
 }
+var constrainedDpiBounds = InstallerForm.CalculateInitialBounds(new Rectangle(0, 0, 1024, 700), new Size(1350, 960));
+if (constrainedDpiBounds.Left < 0 || constrainedDpiBounds.Top < 0 ||
+    constrainedDpiBounds.Right > 1024 || constrainedDpiBounds.Bottom > 700)
+{
+    throw new InvalidOperationException($"Installer DPI-scaled minimum escapes the working area: {constrainedDpiBounds}");
+}
 Console.WriteLine("installer-responsive-bounds-smoke: ok");
+
+TestInstallerNavigationLayout();
 
 if (args is ["--launch-chrome", var chromePath])
 {
@@ -77,4 +85,66 @@ if (args is ["--launch-chrome", var chromePath])
         InstallerForm.CreateChromeExtensionsStartInfo(chromePath));
     if (process is null) throw new InvalidOperationException("Chrome process did not start.");
     Console.WriteLine("installer-chrome-live-launch: ok");
+}
+
+static void TestInstallerNavigationLayout()
+{
+    foreach (var (percent, scale) in new[] { (100, 1f), (125, 1.25f), (150, 1.5f) })
+    {
+        using var form = new InstallerForm(false)
+        {
+            StartPosition = FormStartPosition.Manual,
+            Location = new Point(-32000, -32000),
+            ShowInTaskbar = false
+        };
+        if (scale != 1f) form.Scale(new SizeF(scale, scale));
+        form.ClientSize = new Size((int)Math.Round(900 * scale), (int)Math.Round(640 * scale));
+        form.Show();
+        Application.DoEvents();
+
+        for (var step = 0; step < 4; step++)
+        {
+            AssertStep(form, step, false, percent);
+        }
+        AssertStep(form, 3, true, percent);
+        form.Hide();
+    }
+    Console.WriteLine("installer-navigation-layout-smoke: ok (100%, 125%, 150%; all steps)");
+}
+
+static void AssertStep(InstallerForm form, int step, bool installed, int percent)
+{
+    form.ShowStepForLayoutTest(step, installed);
+    PerformLayoutTree(form);
+    Application.DoEvents();
+
+    var client = form.ClientRectangle;
+    var footer = BoundsInForm(form.FooterForLayoutTest, form);
+    var pageHost = BoundsInForm(form.PageHostForLayoutTest, form);
+    if (!client.Contains(footer))
+        throw new InvalidOperationException($"Footer is clipped at {percent}% DPI simulation, step {step}: {footer} in {client}");
+    if (pageHost.Bottom > footer.Top)
+        throw new InvalidOperationException($"Page content overlaps footer at {percent}% DPI simulation, step {step}.");
+
+    var visibleButtons = form.NavigationForLayoutTest.Where(button => button.Visible).ToArray();
+    if (visibleButtons.Length == 0)
+        throw new InvalidOperationException($"No navigation action is visible at step {step}.");
+    foreach (var button in visibleButtons)
+    {
+        var bounds = BoundsInForm(button, form);
+        if (!client.Contains(bounds) || !footer.Contains(bounds))
+            throw new InvalidOperationException($"Navigation button '{button.Text}' is clipped at {percent}% DPI simulation, step {step}: {bounds}");
+    }
+}
+
+static Rectangle BoundsInForm(Control control, Form form)
+{
+    var origin = form.PointToClient(control.PointToScreen(Point.Empty));
+    return new Rectangle(origin, control.Size);
+}
+
+static void PerformLayoutTree(Control root)
+{
+    root.PerformLayout();
+    foreach (Control child in root.Controls) PerformLayoutTree(child);
 }

@@ -8,6 +8,7 @@ release/
 .core-smoke/
 .ui-smoke/
 .verify-release/
+artifacts/
 **/bin/
 **/obj/
 *.user

@@ -54,6 +54,8 @@ internal sealed class InstallerForm : Form
     private KButton _next = null!;
     private KButton _install = null!;
     private KButton _finish = null!;
+    private Panel _pageHost = null!;
+    private Control _footer = null!;
 
     private int _step;
     private bool _installing;
@@ -66,7 +68,11 @@ internal sealed class InstallerForm : Form
     private string _installedApp = string.Empty;
     private string? _existingVersion;
 
-    public InstallerForm()
+    public InstallerForm() : this(true)
+    {
+    }
+
+    internal InstallerForm(bool fitToWorkingArea)
     {
         Text = "KAI 5.1 Setup";
         StartPosition = FormStartPosition.CenterScreen;
@@ -104,7 +110,7 @@ internal sealed class InstallerForm : Form
         ApplyLanguage();
         ShowStep(0);
         FormClosing += OnFormClosing;
-        Shown += (_, _) => FitToWorkingArea();
+        if (fitToWorkingArea) Shown += (_, _) => FitToWorkingArea();
     }
 
     private void FitToWorkingArea()
@@ -117,8 +123,10 @@ internal sealed class InstallerForm : Form
     {
         var preferredWidth = Math.Clamp((int)Math.Round(working.Width * 0.72), 1100, 1380);
         var preferredHeight = Math.Clamp((int)Math.Round(working.Height * 0.88), 700, 900);
-        var width = Math.Min(preferredWidth, Math.Max(minimum.Width, working.Width - 32));
-        var height = Math.Min(preferredHeight, Math.Max(minimum.Height, working.Height - 32));
+        var availableWidth = Math.Max(1, working.Width - Math.Min(32, working.Width - 1));
+        var availableHeight = Math.Max(1, working.Height - Math.Min(32, working.Height - 1));
+        var width = Math.Clamp(preferredWidth, Math.Min(minimum.Width, availableWidth), availableWidth);
+        var height = Math.Clamp(preferredHeight, Math.Min(minimum.Height, availableHeight), availableHeight);
         return new Rectangle(
             working.Left + Math.Max(0, (working.Width - width) / 2),
             working.Top + Math.Max(0, (working.Height - height) / 2),
@@ -202,11 +210,12 @@ internal sealed class InstallerForm : Form
         main.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         main.Controls.Add(BuildHeader(), 0, 0);
 
-        var host = new Panel { Dock = DockStyle.Fill, BackColor = Theme.Background, Margin = new Padding(0, 16, 0, 12) };
+        _pageHost = new Panel { Dock = DockStyle.Fill, BackColor = Theme.Background, Margin = new Padding(0, 16, 0, 12) };
         _pages = new[] { BuildWelcomePage(), BuildOptionsPage(), BuildChecksPage(), BuildInstallPage() };
-        foreach (var page in _pages) host.Controls.Add(page);
-        main.Controls.Add(host, 0, 1);
-        main.Controls.Add(BuildFooter(), 0, 2);
+        foreach (var page in _pages) _pageHost.Controls.Add(page);
+        main.Controls.Add(_pageHost, 0, 1);
+        _footer = BuildFooter();
+        main.Controls.Add(_footer, 0, 2);
         return main;
     }
 
@@ -214,16 +223,32 @@ internal sealed class InstallerForm : Form
     {
         var header = new TableLayoutPanel
         {
-            AutoSize = true,
+            AutoSize = false,
             Dock = DockStyle.Fill,
             ColumnCount = 2,
-            BackColor = Theme.Background
+            BackColor = Theme.Background,
+            MinimumSize = new Size(0, 68),
+            Height = 68
         };
         header.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         header.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
-        var text = new TableLayoutPanel { AutoSize = true, Dock = DockStyle.Fill, BackColor = Theme.Background };
+        var text = new TableLayoutPanel
+        {
+            AutoSize = false,
+            Dock = DockStyle.Fill,
+            RowCount = 2,
+            BackColor = Theme.Background,
+            Margin = Padding.Empty
+        };
+        text.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        text.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
         _pageTitle = Ui.Label(string.Empty, Theme.Text, 20, FontStyle.Bold, true);
         _pageSubtitle = Ui.Wrap(string.Empty, Theme.Muted, 9.2f, 610);
+        _pageTitle.AutoEllipsis = true;
+        _pageTitle.MaximumSize = new Size(0, 36);
+        _pageSubtitle.AutoSize = false;
+        _pageSubtitle.Dock = DockStyle.Fill;
+        _pageSubtitle.AutoEllipsis = true;
         text.Controls.Add(_pageTitle);
         text.Controls.Add(_pageSubtitle);
         header.Controls.Add(text, 0, 0);
@@ -510,26 +535,32 @@ internal sealed class InstallerForm : Form
     {
         var footer = new TableLayoutPanel
         {
-            AutoSize = true,
+            AutoSize = false,
             Dock = DockStyle.Fill,
             ColumnCount = 2,
+            RowCount = 1,
             BackColor = Theme.Background,
-            Padding = new Padding(0, 10, 0, 0)
+            Padding = new Padding(0, 10, 0, 0),
+            Margin = Padding.Empty,
+            MinimumSize = new Size(0, 54),
+            Height = 54
         };
-        footer.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         footer.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+        footer.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         var trust = L(Ui.Label(string.Empty, Theme.Muted, 8.1f), "footer");
         trust.Anchor = AnchorStyles.Left | AnchorStyles.Bottom;
         footer.Controls.Add(trust, 0, 0);
         var actions = new FlowLayoutPanel
         {
-            AutoSize = true,
+            AutoSize = false,
             Dock = DockStyle.Fill,
             BackColor = Theme.Background,
-            WrapContents = true,
-            FlowDirection = FlowDirection.LeftToRight,
-            Anchor = AnchorStyles.Right | AnchorStyles.Bottom,
-            MaximumSize = new Size(520, 100)
+            WrapContents = false,
+            FlowDirection = FlowDirection.RightToLeft,
+            Margin = Padding.Empty,
+            Padding = Padding.Empty,
+            MinimumSize = new Size(0, 44),
+            Height = 44
         };
         _back = L(Ui.Button(string.Empty, false, Theme), "back");
         _cancel = L(Ui.Button(string.Empty, false, Theme), "cancel");
@@ -541,14 +572,25 @@ internal sealed class InstallerForm : Form
         _next.Click += (_, _) => NextStep();
         _install.Click += InstallClick;
         _finish.Click += (_, _) => Finish();
-        actions.Controls.Add(_back);
-        actions.Controls.Add(_cancel);
+        // The primary action owns the fully visible right edge at every step.
         actions.Controls.Add(_next);
         actions.Controls.Add(_install);
         actions.Controls.Add(_finish);
+        actions.Controls.Add(_cancel);
+        actions.Controls.Add(_back);
         footer.Controls.Add(actions, 1, 0);
         return footer;
     }
+
+    internal void ShowStepForLayoutTest(int step, bool installed = false)
+    {
+        _installed = installed;
+        ShowStep(step, false);
+    }
+
+    internal Control FooterForLayoutTest => _footer;
+    internal Control PageHostForLayoutTest => _pageHost;
+    internal IReadOnlyList<Control> NavigationForLayoutTest => new Control[] { _back, _cancel, _next, _install, _finish };
 
     private static Panel NewPage(out TableLayoutPanel stack)
     {
@@ -609,7 +651,7 @@ internal sealed class InstallerForm : Form
         _pageSubtitle.Text = T(subtitleKeys[_step]);
     }
 
-    private void ShowStep(int step)
+    private void ShowStep(int step, bool runPreflight = true)
     {
         _step = Math.Clamp(step, 0, 3);
         for (var index = 0; index < _pages.Length; index++)
@@ -625,7 +667,7 @@ internal sealed class InstallerForm : Form
         _finish.Visible = _step == 3 && _installed;
         _cancel.Visible = !_installed;
         SetHeader();
-        if (_step == 2) RunPreflight();
+        if (_step == 2 && runPreflight) RunPreflight();
         if (_step == 3 && !_installing && !_installed)
         {
             _installTitle.Text = T("install_initial_title");

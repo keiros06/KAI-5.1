@@ -24,6 +24,13 @@ internal sealed partial class StudioForm
         resetSettings.Click += (_, _) => ResetSettings();
         playback.Controls.Add(resetSettings);
 
+        var background = AddCard(
+            flow,
+            "Фоновая работа",
+            "Крестик сворачивает KAI 5.1 в область уведомлений.");
+        _startWithWindowsToggle.Dock = DockStyle.Fill;
+        background.Controls.Add(_startWithWindowsToggle);
+
         var appearance = AddCard(
             flow,
             "Внешний вид",

@@ -117,13 +117,24 @@ function assertSafeCopyGrammar(text) {
     " RL=",
     " RR=",
     "Channel: LFE",
-    "Stage: post-mix",
-    "+-"
+    "Stage: post-mix"
   ]);
+  if (!activeText.includes("+-")) {
+    throw new Error("spatial profile no longer extracts stereo ambience");
+  }
   assertSafeCopyGrammar(activeText);
   if (activeText.includes("Smoke Track") || activeText.includes("Smoke Artist") || /https?:\/\//iu.test(activeText)) {
     throw new Error("track metadata leaked into APO config");
   }
+
+  const gainSettings = { ...playback.payload.state.settings, rearOutputGainDb: 2 };
+  const rearGain = await request("saveSettings", { settings: gainSettings });
+  if (!rearGain.ok) throw new Error("Spatial rear output gain was not saved");
+  assertIncludes(readActive(), [
+    "# Spatial post-matrix rear output gain",
+    "Channel: RL RR",
+    "Preamp: 2 dB"
+  ]);
 
   const nativePreset = await request("applyPreset", { presetName: "native51" });
   if (!nativePreset.ok) throw new Error("native51 preset failed");

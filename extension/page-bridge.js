@@ -5,7 +5,7 @@
   const CONTENT_SOURCE = "surround-studio-content";
   const POLL_INTERVAL_MS = 1200;
   const HEARTBEAT_INTERVAL_MS = 5000;
-  const PAUSE_GRACE_MS = 1800;
+  const PAUSE_GRACE_MS = 5000;
   let lastSignature = "";
   let lastPublishedAt = 0;
   let lastPlayingAt = 0;

@@ -202,6 +202,7 @@ button:disabled, input:disabled { cursor: not-allowed; opacity: .48; }
 .controls-panel[open] summary::after { transform: rotate(180deg); }
 .controls-panel summary span { margin-left: 5px; color: var(--muted); font-size: 11px; font-weight: 400; }
 .controls { padding: 0 14px 14px; border-top: 1px solid var(--border); }
+.balance-hint { margin: 10px 0 2px; color: var(--muted); font-size: 10px; line-height: 1.35; }
 .controls label:not(.auto-row) { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: 10px; }
 .controls output { color: var(--accent-strong); font-variant-numeric: tabular-nums; }
 .controls input[type="range"] { grid-column: 1 / -1; width: 100%; accent-color: var(--accent); }

@@ -278,6 +278,46 @@ function Replace-FileAtomically {
     }
 }
 
+function Stop-KaiProcessesAndWait {
+    $names = @("SurroundStudio.App", "SurroundStudio.NativeHost")
+    Get-Process -Name $names -ErrorAction SilentlyContinue |
+        Stop-Process -Force -ErrorAction SilentlyContinue
+
+    $deadline = [DateTime]::UtcNow.AddSeconds(10)
+    do {
+        $remaining = @(Get-Process -Name $names -ErrorAction SilentlyContinue)
+        if ($remaining.Count -eq 0) {
+            Start-Sleep -Milliseconds 250
+            return
+        }
+        Start-Sleep -Milliseconds 250
+    } while ([DateTime]::UtcNow -lt $deadline)
+
+    $processList = ($remaining | ForEach-Object { "$($_.ProcessName) ($($_.Id))" }) -join ", "
+    throw "KAI 5.1 is still running and its files cannot be updated: $processList"
+}
+
+function Move-DirectoryWithRetry {
+    param(
+        [Parameter(Mandatory = $true)][string]$Source,
+        [Parameter(Mandatory = $true)][string]$Destination,
+        [int]$Attempts = 6
+    )
+    for ($attempt = 1; $attempt -le $Attempts; $attempt++) {
+        try {
+            Move-Item -LiteralPath $Source -Destination $Destination
+            return
+        }
+        catch {
+            if ($attempt -eq $Attempts) {
+                throw "KAI could not safely replace '$Source' because a file is still in use. Close KAI 5.1 and try again. $($_.Exception.Message)"
+            }
+            Write-InstallLog "File swap retry $attempt/$Attempts for $Source"
+            Start-Sleep -Milliseconds (250 * $attempt)
+        }
+    }
+}
+
 Write-InstallLog "Install started."
 Write-ProgressEvent 2 "PREFLIGHT" "Проверка системы и пакета"
 
@@ -377,19 +417,18 @@ try {
     if (Test-Path -LiteralPath $nativeRegistryPath) {
         Remove-Item -LiteralPath $nativeRegistryPath -Recurse -Force
     }
-    Get-Process -Name "SurroundStudio.App", "SurroundStudio.NativeHost" -ErrorAction SilentlyContinue |
-        Stop-Process -Force -ErrorAction SilentlyContinue
+    Stop-KaiProcessesAndWait
 
     Write-ProgressEvent 34 "COMMIT" "Безопасное обновление файлов"
     if (Test-Path -LiteralPath $installDirectory) {
-        Move-Item -LiteralPath $installDirectory -Destination $previousApp
+        Move-DirectoryWithRetry $installDirectory $previousApp
     }
-    Move-Item -LiteralPath $stagedApp -Destination $installDirectory
+    Move-DirectoryWithRetry $stagedApp $installDirectory
     $appSwapped = $true
     if (Test-Path -LiteralPath $installedExtensionDirectory) {
-        Move-Item -LiteralPath $installedExtensionDirectory -Destination $previousExtension
+        Move-DirectoryWithRetry $installedExtensionDirectory $previousExtension
     }
-    Move-Item -LiteralPath $stagedExtension -Destination $installedExtensionDirectory
+    Move-DirectoryWithRetry $stagedExtension $installedExtensionDirectory
     $extensionSwapped = $true
 
     Write-ProgressEvent 54 "APO" "Подключение Equalizer APO в безопасном режиме"

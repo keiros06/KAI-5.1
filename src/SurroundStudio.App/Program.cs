@@ -5,8 +5,21 @@ namespace SurroundStudio.App;
 internal static class Program
 {
     [STAThread]
-    private static void Main()
+    private static void Main(string[] args)
     {
+        var startHidden = args.Any(argument =>
+            argument.Equals("--background", StringComparison.OrdinalIgnoreCase));
+        using var showSignal = new EventWaitHandle(false, EventResetMode.AutoReset, @"Local\KAI51.Desktop.Show");
+        using var instanceMutex = new Mutex(true, @"Local\KAI51.Desktop.Instance", out var firstInstance);
+        if (!firstInstance)
+        {
+            if (!startHidden)
+            {
+                showSignal.Set();
+            }
+            return;
+        }
+
         Application.SetHighDpiMode(HighDpiMode.PerMonitorV2);
         Application.EnableVisualStyles();
         Application.SetCompatibleTextRenderingDefault(false);
@@ -45,9 +58,35 @@ internal static class Program
         {
             AppLog.Warning("Audio", "Стартовая диагностика аудиовыхода не выполнена.", error.Message);
         }
-        var form = new StudioForm();
+        var form = new StudioForm(startHidden);
+        var showRegistration = ThreadPool.RegisterWaitForSingleObject(
+            showSignal,
+            (_, _) =>
+            {
+                try
+                {
+                    if (!form.IsDisposed)
+                    {
+                        form.BeginInvoke(form.RestoreFromTray);
+                    }
+                }
+                catch (InvalidOperationException)
+                {
+                    // The UI is shutting down.
+                }
+            },
+            null,
+            Timeout.Infinite,
+            executeOnlyOnce: false);
         LogUi.Attach(form);
-        Application.Run(form);
+        try
+        {
+            Application.Run(form);
+        }
+        finally
+        {
+            showRegistration.Unregister(null);
+        }
         AppLog.Info("Desktop", "KAI 5.1 закрыт.");
     }
 }

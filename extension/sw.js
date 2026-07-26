@@ -5,6 +5,10 @@ const REQUEST_TIMEOUT_MS = 15000;
 const INITIAL_RECONNECT_DELAY_MS = 1500;
 const MAX_RECONNECT_DELAY_MS = 30000;
 const MAX_AUTOMATIC_RECONNECT_ATTEMPTS = 5;
+const POPUP_COMMANDS = new Set([
+  "ping", "getState", "getDiagnostics", "setEnabled",
+  "applyPreset", "saveSettings", "rebuild", "openApp"
+]);
 const SUPPORTED_HOSTS = new Set([
   "music.yandex.ru",
   "music.youtube.com",
@@ -75,7 +79,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
   if (message.type === "PLAYBACK_UPDATE") {
     const tabId = sender.tab && sender.tab.id;
-    if (typeof tabId !== "number") {
+    if (typeof tabId !== "number" || !isSupportedUrl(sender.tab.url || "")) {
       sendResponse({ ok: false, error: "Не удалось определить вкладку источника." });
       return undefined;
     }
@@ -93,6 +97,10 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   }
 
   if (message.type === "NATIVE_REQUEST") {
+    if (sender.tab || !POPUP_COMMANDS.has(message.command)) {
+      sendResponse({ ok: false, error: "Команда недоступна из этого контекста." });
+      return undefined;
+    }
     nativeRequest(message.command, message.payload || {})
       .then((response) => sendResponse(response))
       .catch((error) => sendResponse({ ok: false, error: error.message }));

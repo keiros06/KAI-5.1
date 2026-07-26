@@ -21,7 +21,7 @@ public static class PresetCatalog
         new Dictionary<string, MixProfile>(StringComparer.OrdinalIgnoreCase)
         {
             ["jetaudio"] = new(
-                "jetaudio", true, 0, 0, -7.0, -4.0, -6.5, 0.88, 12, 120, 8000, 130, 8500),
+                "jetaudio", true, 0, 0, -7.0, -4.0, -6.5, 1.0, 12, 120, 8000, 130, 8500),
             ["reference"] = new(
                 "reference", true, 0, 0, -8.5, -6.5, -9.0, 0.84, 10, 130, 7500, 140, 8500),
             ["immersive"] = new(

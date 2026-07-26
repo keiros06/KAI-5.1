@@ -67,21 +67,26 @@
       <details class="controls-panel">
         <summary><span class="summary-title" data-i18n="quickBalance">Quick balance</span> <span data-i18n="fineTuning">fine tuning</span></summary>
         <div class="controls">
+          <p class="balance-hint" data-i18n="balanceSafeHint">0 dB is the maximum safe level. Use Windows for overall volume.</p>
           <label>
             <span data-i18n="headroom">Headroom</span><output id="headroomDbValue">0.0 dB</output>
             <input id="headroomDb" data-native-control type="range" min="-18" max="0" step="0.5" disabled>
           </label>
           <label>
             <span data-i18n="center">Center</span><output id="centerLevelDbValue">−6.5 dB</output>
-            <input id="centerLevelDb" data-native-control type="range" min="-24" max="3" step="0.5" disabled>
+            <input id="centerLevelDb" data-native-control type="range" min="-24" max="0" step="0.5" disabled>
           </label>
           <label>
             <span data-i18n="surrounds">Surrounds</span><output id="surroundLevelDbValue">−4.5 dB</output>
-            <input id="surroundLevelDb" data-native-control type="range" min="-24" max="12" step="0.5" disabled>
+            <input id="surroundLevelDb" data-native-control type="range" min="-24" max="0" step="0.5" disabled>
+          </label>
+          <label>
+            <span data-i18n="rearOutputGain">Rear output gain</span><output id="rearOutputGainDbValue">0.0 dB</output>
+            <input id="rearOutputGainDb" data-native-control type="range" min="0" max="3" step="0.5" disabled>
           </label>
           <label>
             <span data-i18n="subwoofer">Subwoofer</span><output id="lfeLevelDbValue">−7.0 dB</output>
-            <input id="lfeLevelDb" data-native-control type="range" min="-24" max="6" step="0.5" disabled>
+            <input id="lfeLevelDb" data-native-control type="range" min="-24" max="0" step="0.5" disabled>
           </label>
           <label class="auto-row">
             <input id="autoSwitchCheck" data-native-control type="checkbox" disabled>

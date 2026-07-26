@@ -73,23 +73,37 @@ foreach ($size in @(16, 32, 48, 128, 256)) {
     New-SurroundIcon -Size $size -OutputPath (Join-Path $iconDirectory "icon-$size.png")
 }
 
-$pngBytes = [IO.File]::ReadAllBytes((Join-Path $iconDirectory "icon-256.png"))
+$iconSizes = @(16, 32, 48, 128, 256)
+$iconImages = @($iconSizes | ForEach-Object {
+    [pscustomobject]@{
+        Size = $_
+        Bytes = [IO.File]::ReadAllBytes((Join-Path $iconDirectory "icon-$_.png"))
+    }
+})
 $icoPath = Join-Path $appAssetDirectory "SurroundStudio.ico"
 $stream = [IO.MemoryStream]::new()
 $writer = [IO.BinaryWriter]::new($stream)
 try {
     $writer.Write([uint16]0)
     $writer.Write([uint16]1)
-    $writer.Write([uint16]1)
-    $writer.Write([byte]0)
-    $writer.Write([byte]0)
-    $writer.Write([byte]0)
-    $writer.Write([byte]0)
-    $writer.Write([uint16]1)
-    $writer.Write([uint16]32)
-    $writer.Write([uint32]$pngBytes.Length)
-    $writer.Write([uint32]22)
-    $writer.Write($pngBytes)
+    $writer.Write([uint16]$iconImages.Count)
+
+    $imageOffset = 6 + (16 * $iconImages.Count)
+    foreach ($image in $iconImages) {
+        $encodedSize = if ($image.Size -eq 256) { 0 } else { $image.Size }
+        $writer.Write([byte]$encodedSize)
+        $writer.Write([byte]$encodedSize)
+        $writer.Write([byte]0)
+        $writer.Write([byte]0)
+        $writer.Write([uint16]1)
+        $writer.Write([uint16]32)
+        $writer.Write([uint32]$image.Bytes.Length)
+        $writer.Write([uint32]$imageOffset)
+        $imageOffset += $image.Bytes.Length
+    }
+    foreach ($image in $iconImages) {
+        $writer.Write($image.Bytes)
+    }
     [IO.File]::WriteAllBytes($icoPath, $stream.ToArray())
 }
 finally {

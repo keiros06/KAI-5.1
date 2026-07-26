@@ -17,16 +17,18 @@ KAI 5.1 превращает обычное стерео из Chrome в синт
 
 ## Скачать
 
-- **[KAI-5.1-Setup-1.2.0.exe](https://github.com/keiros06/KAI-5.1/releases/download/1.2.0/KAI-5.1-Setup-1.2.0.exe)** — обычная установка программы.
-- **[KAI-5.1-1.2.0-Release.zip](https://github.com/keiros06/KAI-5.1/releases/download/1.2.0/KAI-5.1-1.2.0-Release.zip)** — полный архив: Setup, расширение Chrome и инструкции.
+- **[KAI-5.1-Setup-1.3.6.exe](https://github.com/keiros06/KAI-5.1/releases/download/1.3.6/KAI-5.1-Setup-1.3.6.exe)** — обычная установка программы.
+- **[KAI-5.1-1.3.6-Release.zip](https://github.com/keiros06/KAI-5.1/releases/download/1.3.6/KAI-5.1-1.3.6-Release.zip)** — полный архив: Setup, расширение Chrome и инструкции.
 
 Для большинства пользователей достаточно `Setup.exe`. Он уже содержит необходимый .NET runtime.
+
+Предыдущие сборки и история изменений доступны в [GitHub Releases](https://github.com/keiros06/KAI-5.1/releases) и [CHANGELOG.md](CHANGELOG.md).
 
 ## Быстрый старт
 
 1. Убедитесь, что Windows видит ваше устройство как **5.1** и системный тест воспроизводит все шесть каналов.
 2. Установите [Equalizer APO](https://sourceforge.net/projects/equalizerapo/) и подключите его к этому аудиоустройству.
-3. Скачайте `KAI-5.1-Setup-1.2.0.exe` или полный архив релиза.
+3. Скачайте `KAI-5.1-Setup-1.3.6.exe` или полный архив релиза.
 4. Запустите Setup от администратора и завершите установку.
 5. Откройте `chrome://extensions`, включите режим разработчика и загрузите установленную папку `extension`.
 6. Запустите KAI, откройте «Проверка системы», затем включите KAI 5.1 и выберите профиль звучания.
@@ -72,7 +74,7 @@ KAI работает локально и не содержит телеметр�
 Для локальной сборки нужны Windows x64, Git, Node.js и .NET 10 SDK.
 
 ```powershell
-.\scripts\build.ps1 -Configuration Release -Version 1.2.0
+.\scripts\build.ps1 -Configuration Release -Version 1.3.6
 node .\tests\extension-static.js
 node .\tests\native-smoke.js
 dotnet run --project .\tests\SurroundStudio.CoreSmoke\SurroundStudio.CoreSmoke.csproj -c Release

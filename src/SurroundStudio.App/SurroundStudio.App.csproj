@@ -9,7 +9,7 @@
     <AssemblyTitle>KAI 5.1</AssemblyTitle>
     <Product>KAI 5.1</Product>
     <Description>Local stereo to 5.1 controller for Equalizer APO</Description>
-    <Version>1.2.0</Version>
+    <Version>1.3.6</Version>
     <ApplicationIcon>Assets\SurroundStudio.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
