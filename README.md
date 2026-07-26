@@ -17,6 +17,8 @@ KAI 5.1 превращает обычное стерео из Chrome в синт
 
 ## Скачать
 
+Актуальная версия: [**KAI 5.1 v1.3.6**](https://github.com/keiros06/KAI-5.1/releases/tag/1.3.6)
+
 - **[KAI-5.1-Setup-1.3.6.exe](https://github.com/keiros06/KAI-5.1/releases/download/1.3.6/KAI-5.1-Setup-1.3.6.exe)** — обычная установка программы.
 - **[KAI-5.1-1.3.6-Release.zip](https://github.com/keiros06/KAI-5.1/releases/download/1.3.6/KAI-5.1-1.3.6-Release.zip)** — полный архив: Setup, расширение Chrome и инструкции.
 
